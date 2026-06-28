@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.DS_Store
+.vscode/
+pyrightconfig.json
+*.md
+.env

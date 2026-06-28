@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoteAI</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="layout">
+    <nav class="domain-rail" id="domain-rail" aria-label="领域筛选">
+      <div class="domain-flag domain-flag--work active" data-domain="work" role="tab" aria-selected="true" title="工作">
+        <div class="domain-flag-body">
+          <span class="domain-flag-name">工作</span>
+          <span class="domain-flag-count" id="domain-count-work">0</span>
+        </div>
+      </div>
+      <div class="domain-flag domain-flag--life" data-domain="life" role="tab" aria-selected="false" title="生活">
+        <div class="domain-flag-body">
+          <span class="domain-flag-name">生活</span>
+          <span class="domain-flag-count" id="domain-count-life">0</span>
+        </div>
+      </div>
+      <div class="domain-flag domain-flag--other" data-domain="other" role="tab" aria-selected="false" title="其他">
+        <div class="domain-flag-body">
+          <span class="domain-flag-name">其他</span>
+          <span class="domain-flag-count" id="domain-count-other">0</span>
+        </div>
+      </div>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </span>
+          <span class="logo-text">NoteAI</span>
+        </div>
+      </div>
+
+      <nav class="tag-nav">
+        <button class="tag-item tag-item-pending hidden" data-tag-id="pending" id="nav-pending">
+          <span class="tag-item-inner">
+            <span class="tag-dot tag-dot-pending"></span>
+            <span class="tag-name">待整理</span>
+          </span>
+          <span class="tag-count" id="pending-count">0</span>
+        </button>
+
+        <div class="nav-label">标签</div>
+        <div id="tag-list" class="tag-list"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-manage-tags" class="btn-sidebar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          管理标签
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <button id="btn-sidebar-toggle" class="sidebar-toggle" type="button" aria-label="切换侧边栏">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <main class="main">
+        <div class="main-inner">
+      <header class="page-header">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="search-input" placeholder="搜索正文、摘要、标签..." />
+        </div>
+        <div id="search-status" class="search-status hidden"></div>
+      </header>
+
+      <section class="composer">
+        <div class="composer-top">
+          <span class="composer-label">新建笔记</span>
+        </div>
+        <textarea id="note-input" placeholder="粘贴或输入内容..."></textarea>
+        <div class="composer-actions composer-actions-dual">
+          <button id="btn-save-defer" class="btn-secondary" type="button" title="先保存，稍后在「待整理」中分类">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+            临时入库
+          </button>
+          <button id="btn-save-normal" class="btn-primary" type="button" title="保存后弹出分类建议，立即确认">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            正式入库
+          </button>
+        </div>
+      </section>
+
+      <section id="notes-container" class="notes-container"></section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-suggest" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-suggest-title">AI 分类建议</h2>
+        <p class="modal-hint" id="modal-suggest-hint">请确认或修改标签，确认后应用到笔记</p>
+      </div>
+      <div id="suggest-summary" class="suggest-summary"></div>
+      <div id="suggest-tags" class="tag-chips editable"></div>
+      <div class="add-tag-row">
+        <input type="text" id="new-tag-input" placeholder="添加标签..." />
+        <button id="btn-add-tag" class="btn-secondary">添加</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-suggest-cancel" class="btn-text">稍后</button>
+        <button id="btn-suggest-confirm" class="btn-primary">确认应用</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-tags" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>管理标签</h2>
+        <p class="modal-hint"></p>
+      </div>
+      <div id="manage-tag-list" class="manage-list"></div>
+      <div class="add-tag-row">
+        <input type="text" id="manage-new-tag" placeholder="新标签名称..." />
+        <button id="btn-create-tag" class="btn-secondary">创建</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-tags-close" class="btn-primary">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-edit" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h2>编辑笔记</h2>
+      </div>
+      <textarea id="edit-content" rows="10"></textarea>
+      <div class="modal-actions">
+        <button id="btn-edit-cancel" class="btn-text">取消</button>
+        <button id="btn-edit-save" class="btn-primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

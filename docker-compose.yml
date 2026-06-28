@@ -1,0 +1,15 @@
+services:
+  noteai:
+    build: .
+    ports:
+      - "8765:8765"
+    environment:
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
+      DASHSCOPE_MODEL: ${DASHSCOPE_MODEL:-qwen-turbo}
+      NOTEAI_DATA_DIR: /data
+    volumes:
+      - noteai_data:/data
+    restart: unless-stopped
+
+volumes:
+  noteai_data:
